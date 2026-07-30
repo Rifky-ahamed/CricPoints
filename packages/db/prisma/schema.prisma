@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Team {
+  id        String       @id @default(uuid())
+  name      String
+  logoUrl   String?
+  createdAt DateTime     @default(now())
+  players   Player[]
+  points    PointEvent[]
+}
+
+model Player {
+  id        String       @id @default(uuid())
+  teamId    String
+  team      Team         @relation(fields: [teamId], references: [id])
+  name      String
+  photoUrl  String?
+  createdAt DateTime     @default(now())
+  points    PointEvent[]
+}
+
+model Season {
+  id          String       @id @default(uuid())
+  name        String
+  startDate   DateTime
+  isActive    Boolean      @default(true)
+  tournaments Tournament[]
+}
+
+model Tournament {
+  id         String       @id @default(uuid())
+  seasonId   String
+  season     Season       @relation(fields: [seasonId], references: [id])
+  weekNumber Int
+  matchDate  DateTime
+  notes      String?
+  points     PointEvent[]
+}
+
+model PointCategory {
+  id        String       @id @default(uuid())
+  code      String       @unique
+  label     String
+  points    Int
+  appliesTo String
+  events    PointEvent[]
+}
+
+model PointEvent {
+  id           String        @id @default(uuid())
+  tournamentId String
+  tournament   Tournament    @relation(fields: [tournamentId], references: [id])
+  categoryId   String
+  category     PointCategory @relation(fields: [categoryId], references: [id])
+  teamId       String?
+  team         Team?         @relation(fields: [teamId], references: [id])
+  playerId     String?
+  player       Player?       @relation(fields: [playerId], references: [id])
+  points       Int
+  awardedAt    DateTime      @default(now())
+  createdBy    String
+}
